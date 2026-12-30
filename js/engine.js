@@ -12,6 +12,8 @@
   }
 
   const perGame = (s) => (s.settings.mode === 'singles' ? 2 : 4);
+  /* Body-bag gifts are a Christmas-only rule. Other themes ignore the setting and any recorded hits. */
+  const giftsOn = (s) => s.settings.theme === 'christmas' && s.settings.gifts;
   const active = (s) => s.players.filter((p) => p.active);
   const byId = (s, id) => s.players.find((p) => p.id === id);
   const playersIn = (g) => g.teams[0].concat(g.teams[1]);
@@ -20,6 +22,20 @@
   const done = (s) => s.games.filter((g) => g.status === 'done');
   const upcoming = (s) => s.games.filter((g) => g.status === 'upcoming').sort((a, b) => a.seq - b.seq);
   const cleanName = (n) => String(n).replace(/\s+/g, ' ').trim().slice(0, 24);
+
+  /* Splits "Ann, Bob" (commas or new lines) into names that can be added, plus reasons for any that can't. */
+  function splitNames(s, raw) {
+    const names = [], errors = [], seen = new Set(s.players.map((p) => p.name.toLowerCase()));
+    String(raw).split(/[,\n\r]/).map(cleanName).filter(Boolean).forEach((n) => {
+      const k = n.toLowerCase();
+      const away = s.players.find((p) => !p.active && p.name.toLowerCase() === k);
+      if (away) errors.push(`${away.name} left earlier. Use “Bring back” instead.`);
+      else if (seen.has(k)) errors.push(n + ' is already on the list.');
+      else names.push(n);
+      seen.add(k);
+    });
+    return { names, errors };
+  }
 
   function addPlayer(s, rawName, target) {
     const name = cleanName(rawName);
@@ -293,7 +309,7 @@
   function gamePoints(s, g, id) {
     const t = g.teams[0].includes(id) ? 0 : 1;
     let gave = 0, got = 0;
-    if (s.settings.gifts) g.hits.forEach((h) => { if (h.from === id) gave++; if (h.to === id) got++; });
+    if (giftsOn(s)) g.hits.forEach((h) => { if (h.from === id) gave++; if (h.to === id) got++; });
     return { team: t, won: g.score[t] > g.score[1 - t], points: g.score[t] - gave + got, allowed: g.score[1 - t], gave, got };
   }
 
@@ -340,5 +356,5 @@
     return out.join(' ');
   }
 
-  return { DEFAULTS, newState, perGame, active, byId, playersIn, live, done, upcoming, cleanName, addPlayer, plan, countedGames, remix, start, readyGames, nextReady, startGame, cancelGame, checkScore, saveScore, lateTarget, isFinal, gamePoints, standings, explain, list, signed, plural };
+  return { DEFAULTS, newState, perGame, active, byId, playersIn, live, done, upcoming, cleanName, giftsOn, splitNames, addPlayer, plan, countedGames, remix, start, readyGames, nextReady, startGame, cancelGame, checkScore, saveScore, lateTarget, isFinal, gamePoints, standings, explain, list, signed, plural };
 });

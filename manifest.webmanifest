@@ -1,0 +1,5 @@
+{
+  "name": "Pickle Bowl", "short_name": "Pickle Bowl", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#123d2d", "theme_color": "#123d2d",
+  "icons": [ { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" } ]
+}

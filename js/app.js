@@ -5,6 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const { plural, list } = E;
+  const GIFT_HELP = 'Hit someone with the ball? You give them one of your points.';
 
   /* ---------- Saving ---------- */
   function load(key) { try { const s = JSON.parse(localStorage.getItem(key)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
@@ -70,7 +71,7 @@
       ${stepper('courts', 'Courts', 'Available at the same time', 1, 12, 1)}
       ${stepper('games', 'Games per player', 'Everyone gets the same', 1, 12, 1)}
       ${stepper('minutes', 'Minutes per game', 'Only for the time estimate', 5, 60, 1)}
-      <div class="set"><div><b>${T().gifts}</b><span class="soft small">${T().giftHelp}</span></div>${seg('gifts', [['true', 'On'], ['false', 'Off']])}</div>
+      ${S.settings.theme === 'christmas' ? `<div class="set"><div><b>Body-bag gifts</b><span class="soft small">${GIFT_HELP}</span></div>${seg('gifts', [['true', 'On'], ['false', 'Off']])}</div>` : ''}
       <div class="set wrap"><div><b>Theme</b></div>${seg('theme', Object.entries(window.THEMES).map(([k, t]) => [k, t.label]))}</div>
     </section>`;
   }
@@ -104,7 +105,7 @@
 
   /* ---------- Playing ---------- */
   function hitsLine(g) {
-    if (!S.settings.gifts || !g.hits.length) return '';
+    if (!E.giftsOn(S) || !g.hits.length) return '';
     return `<p class="hits soft">${g.hits.map((h) => `${esc(name(h.from))} hit ${esc(name(h.to))}`).join(', ')}</p>`;
   }
   const extraLine = (g) => (g.extraFor.length ? `<p class="small soft">Extra game for ${esc(list(g.extraFor.map(name)))}. It doesn’t count toward their standings.</p>` : '');
@@ -114,7 +115,7 @@
     if (g) {
       return `<section class="card court"><div class="row between"><h2>Court ${c}</h2><span class="soft small">${esc(roundName(g.round))}</span></div>${sides(g)}${extraLine(g)}${hitsLine(g)}
         <div class="foot stack" style="gap:8px"><button class="btn main big" data-act="score" data-id="${g.id}">Enter score</button>
-        <div class="row between">${S.settings.gifts ? `<button class="btn quiet" data-act="hit" data-id="${g.id}">Record a body bag</button>` : '<span></span>'}<button class="btn quiet" data-act="cancel" data-id="${g.id}">Cancel game</button></div></div></section>`;
+        <div class="row between">${E.giftsOn(S) ? `<button class="btn quiet" data-act="hit" data-id="${g.id}">Record a body bag</button>` : '<span></span>'}<button class="btn quiet" data-act="cancel" data-id="${g.id}">Cancel game</button></div></div></section>`;
     }
     if (next) {
       return `<section class="card court open"><div class="row between"><h2>Court ${c} is open</h2><span class="tag">Ready to go</span></div>${sides(next)}${extraLine(next)}
@@ -123,7 +124,7 @@
     return `<section class="card court open"><h2>Court ${c} is open</h2><p class="soft">${E.upcoming(S).length ? 'The next game is waiting on players who are still on court.' : 'No more games to start.'}</p></section>`;
   }
   function table(rows, full) {
-    const gifts = full && S.settings.gifts;
+    const gifts = full && E.giftsOn(S);
     return `<div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th>Won</th><th>Points</th>${full ? '<th>Lost</th><th>+/−</th>' : ''}${gifts ? '<th>Gifts given</th><th>Gifts received</th>' : ''}</tr></thead><tbody>
       ${rows.map((r) => `<tr class="${r.active ? '' : 'gone'}"><td>${r.tied && r.played ? 'T' : ''}${r.rank}</td><td>${esc(r.name)}${r.active ? '' : ' (left)'}</td><td>${r.wins}</td><td>${r.points}</td>${full ? `<td>${r.losses}</td><td>${E.signed(r.diff)}</td>` : ''}${gifts ? `<td>${r.gave}</td><td>${r.got}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   }
@@ -174,16 +175,17 @@
   function manageView() {
     const open = S.phase === 'play';
     return `<div class="cols"><div class="stack"><section class="card"><h2>Players</h2>
-      ${open ? '<form class="add" id="lateform"><input type="text" id="newname" placeholder="Late arrival’s name" aria-label="Late arrival’s name" autocomplete="off"><button class="btn main">Add player</button></form>' : '<p class="soft">The tournament has ended. Choose “Keep playing” to change players.</p>'}
+      ${open ? '<form class="add" id="lateform"><input type="text" id="newname" placeholder="Name, or several separated by commas" aria-label="Late arrivals’ names" autocomplete="off"><button class="btn main">Add</button></form><p class="soft small" style="margin-top:8px">Add everyone at once so games are only redrawn once.</p>' : '<p class="soft">The tournament has ended. Choose “Keep playing” to change players.</p>'}
       ${nameError ? `<p class="err">${esc(nameError)}</p>` : ''}
       <ul class="names">${S.players.map((p) => `<li><span class="nm">${esc(p.name)}${p.active ? '' : ' (left)'}</span><span><button class="ico" data-act="rename" data-id="${p.id}" aria-label="Rename ${esc(p.name)}">Edit</button>${open ? `<button class="ico" data-act="${p.active ? 'leave' : 'return'}" data-id="${p.id}">${p.active ? 'Leaving' : 'Bring back'}</button>` : ''}</span></li>`).join('')}</ul></section></div>
       <div class="stack">${settingsCard()}<section class="card"><h2>Finish or start over</h2><div class="row">${open && !E.isFinal(S) ? '<button class="btn" data-act="end">End early</button>' : ''}<button class="btn" data-act="reset">Reset tournament</button></div></section></div></div>`;
   }
 
-  const VIEWS = { play: ['Courts', playView], schedule: ['Schedule', scheduleView], standings: ['Standings', standingsView], manage: ['Players and settings', manageView] };
+  const VIEWS = { play: ['Courts', playView], schedule: ['Schedule', scheduleView], standings: ['Standings', standingsView], manage: ['Players<span class="wide"> and settings</span>', manageView] };
   function render() {
     const t = T(), focus = document.activeElement && document.activeElement.id;
     document.documentElement.dataset.theme = S.settings.theme;
+    document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
     document.title = t.title; $('title').textContent = t.title; $('kicker').textContent = t.kicker; $('footer').textContent = t.footer;
     $('band').style.backgroundImage = window.themeBand(t);
     const setup = S.phase === 'setup';
@@ -205,7 +207,7 @@
       hits.push({ from: f, to: t }); draw();
     };
     function draw() {
-      box.innerHTML = `<h3>Any body bags?</h3><p class="soft small">${T().giftHelp} The game score doesn’t change.</p>
+      box.innerHTML = `<h3>Any body bags?</h3><p class="soft small">${GIFT_HELP} The game score doesn’t change.</p>
         <div class="pick"><select id="hit-from" aria-label="Who hit someone">${opts(all, 'Who did it?')}</select><span>hit</span><select id="hit-to" aria-label="Who was hit" disabled>${opts([], 'Who got hit?')}</select><button type="button" class="btn" id="hit-add">Add</button></div>
         <ul class="hitlist">${hits.map((h, i) => `<li><span>${esc(name(h.from))} hit ${esc(name(h.to))}: 1 point moves</span><button type="button" class="ico" data-rm="${i}">Remove</button></li>`).join('')}</ul>`;
       const from = box.querySelector('#hit-from'), to = box.querySelector('#hit-to');
@@ -217,7 +219,7 @@
     draw();
     return add; // called on save so a chosen pair isn't lost if nobody pressed Add
   }
-  const giftBox = () => (S.settings.gifts ? '<div class="giftbox"></div>' : '');
+  const giftBox = () => (E.giftsOn(S) ? '<div class="giftbox"></div>' : '');
 
   function scoreDialog(g) {
     const editing = g.status === 'done', hits = g.hits.map((h) => ({ ...h }));
@@ -256,8 +258,12 @@
   /* ---------- Actions ---------- */
   function changeSetting(key, value) {
     const st = S.settings, apply = () => { st[key] = value; };
-    if (S.phase === 'setup' || key === 'theme' || key === 'minutes') { apply(); return commit(); }
     if (st[key] === value) return;
+    if (key === 'theme' && st.gifts && S.games.some((g) => g.hits.length) && (value === 'christmas') !== (st.theme === 'christmas')) {
+      const on = value === 'christmas';
+      return confirmBox(`Switch to the ${window.THEMES[value].label} theme?`, [on ? 'Body-bag gifts come back on, so hits already recorded will move points again.' : 'Body-bag gifts are a Christmas-only rule. Hits already recorded will be ignored, and those points go back.', 'Total points change for those players, which could change tied places.', 'Games won don’t change, and switching back undoes this.'], 'Switch theme', () => { apply(); commit(); });
+    }
+    if (S.phase === 'setup' || key === 'theme' || key === 'minutes') { apply(); return commit(); }
     if (key === 'gifts') {
       return confirmBox(value ? 'Turn body-bag gifts on?' : 'Turn body-bag gifts off?', [value ? 'Any hits already recorded will move points again.' : 'Hits already recorded will be ignored, and those points go back.', 'Total points change for those players, which could change tied places.', 'Games won don’t change.'], value ? 'Turn on' : 'Turn off', () => { apply(); commit(); });
     }
@@ -291,7 +297,7 @@
       dialog('Copy these results', '<textarea id="ct" rows="10" style="width:100%;font:inherit" readonly></textarea>', [{ label: 'Done' }], () => { $('ct').value = text; $('ct').select(); });
     }
   }
-  const shareNote = (n) => `They’ll play about ${plural(n, 'game')}, based on how much is left. Standings go by total wins, so catching up is harder.`;
+  const shareNote = (n, people) => `They’ll play about ${plural(n, 'game')}${people > 1 ? ' each' : ''}, based on how much is left. Standings go by total wins, so catching up is harder.`;
 
   const ACT = {
     view: (d) => { view = d.v; nameError = ''; render(); window.scrollTo(0, 0); },
@@ -314,7 +320,7 @@
     begin: (d) => { if (!E.startGame(S, +d.id, +d.court)) toast('That game can’t start yet.'); commit(); },
     score: (d) => scoreDialog(findGame(+d.id)),
     hit: (d) => hitDialog(findGame(+d.id)),
-    cancel: (d) => { const g = findGame(+d.id); confirmBox(`Cancel the game on Court ${g.court}?`, ['It goes back to the upcoming list to be played later.', 'Any score so far and any body bags recorded in it are lost.'], 'Cancel game', () => { E.cancelGame(S, g.id); commit('Game moved back to upcoming'); }); },
+    cancel: (d) => { const g = findGame(+d.id); confirmBox(`Cancel the game on Court ${g.court}?`, ['It goes back to the upcoming list to be played later.', `Any score so far${E.giftsOn(S) ? ' and any body bags recorded in it are' : ' is'} lost.`], 'Cancel game', () => { E.cancelGame(S, g.id); commit('Game moved back to upcoming'); }); },
     shuffle: () => confirmBox('Reshuffle upcoming games?', REMIX_NOTES, 'Reshuffle', () => { E.remix(S); commit('Upcoming games redrawn'); }),
     leave: (d) => {
       const p = E.byId(S, +d.id), g = E.live(S).find((x) => E.playersIn(x).includes(p.id));
@@ -336,19 +342,34 @@
   document.addEventListener('submit', (e) => {
     if (e.target.id === 'addform') {
       e.preventDefault();
-      const errors = [];
-      $('newname').value.split(/[,\n]/).map(E.cleanName).filter(Boolean).forEach((n) => { const r = E.addPlayer(S, n); if (r.error) errors.push(r.error); });
+      const { names, errors } = E.splitNames(S, $('newname').value);
+      names.forEach((n) => E.addPlayer(S, n));
       nameError = errors.join(' '); commit(); $('newname').focus();
     }
     if (e.target.id === 'lateform') {
       e.preventDefault();
-      const n = E.cleanName($('newname').value), target = E.lateTarget(S);
-      if (!n) return;
-      if (S.players.some((p) => p.name.toLowerCase() === n.toLowerCase())) { nameError = `${n} is already on the list.`; return render(); }
-      nameError = '';
-      confirmBox(`Add ${n}?`, [shareNote(target), ...REMIX_NOTES], 'Add and redraw', () => { E.addPlayer(S, n, target); E.remix(S); $('newname') && ($('newname').value = ''); commit(`${n} is in`); });
+      const typed = $('newname').value, { names, errors } = E.splitNames(S, typed), target = E.lateTarget(S);
+      nameError = errors.join(' '); render(); $('newname').value = typed;
+      if (!names.length) return;
+      confirmBox(names.length > 1 ? `Add ${names.length} players?` : `Add ${names[0]}?`, [...(names.length > 1 ? [`Joining: ${list(names)}.`] : []), ...errors, shareNote(target, names.length), ...REMIX_NOTES], 'Add and redraw', () => {
+        names.forEach((n) => E.addPlayer(S, n, target));
+        E.remix(S); commit(`${list(names)} ${names.length > 1 ? 'are' : 'is'} in`);
+      });
     }
   });
+
+  // A pasted list with one name per line would otherwise run together in a single-line box.
+  document.addEventListener('paste', (e) => {
+    if (e.target.id !== 'newname') return;
+    const text = e.clipboardData.getData('text');
+    if (!/[\r\n]/.test(text)) return;
+    e.preventDefault();
+    const el = e.target;
+    el.setRangeText(text.trim().replace(/\s*[\r\n]+\s*/g, ', '), el.selectionStart, el.selectionEnd, 'end');
+  });
+
+  // Lets the hosted copy open without internet. Not needed, or allowed, when opened as a file.
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
   save(); render();
   setInterval(() => { if (S.phase === 'setup' && !$('dlg').open && !($('newname') && $('newname').value)) render(); }, 60000);

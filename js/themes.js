@@ -1,4 +1,4 @@
-/* Themes change colors, artwork and wording, never the rules. Colors live in css/style.css. */
+/* Themes change colors, artwork and wording. Body-bag gifts are Christmas only (see giftsOn in engine.js). Colors live in css/style.css. */
 (function () {
   // Pixel art for the knitted band. Each letter is a stitch color; '.' is background.
   const tree = ['......a......', '.....aaa.....', '....aabaa....', '...aaaaaaa...', '....aaaaa....', '...abaaaba...', '..aaaaaaaaa..', '......c......', '......c......'];
@@ -14,20 +14,20 @@
       band: [tree, ball, flake, ball], colors: { a: '#2f8f5b', b: '#e8c15a', c: '#8a5a34', d: '#fbf3e0', e: '#d8f030', f: '#6f7f12', bg: '#a81f2d', edge: '#fbf3e0' },
       rounds: ['Jingle Bowl', 'Mistletoe Bowl', 'Eggnog Bowl', 'Candy Cane Bowl', 'Gingerbread Bowl', 'Reindeer Bowl', 'Nutcracker Bowl', 'Snowflake Bowl', 'Fruitcake Bowl', 'Sugar Plum Bowl', 'Tinsel Bowl', 'Stocking Bowl'],
       finale: 'North Pole Finale', sitting: 'By the fire', sittingNote: 'Sitting out. Cocoa break.',
-      gift: 'Gift', gifts: 'Body-bag gifts', gave: 'gave', giftHelp: 'Hit someone with the ball? You give them one of your points.', footer: 'Peace on earth. Mercy at the kitchen line.',
+      footer: 'Peace on earth. Mercy at the kitchen line.',
     },
     newyear: {
       label: 'New Year’s', title: 'New Year’s Bowl', kicker: 'Drop shots before the ball drop',
       band: [burst, ball, glass, ball], colors: { a: '#e9bd57', b: '#fff1c9', c: '#e9bd57', d: '#cfd6ff', e: '#d8f030', f: '#6f7f12', bg: '#252a5c', edge: '#e9bd57' },
       rounds: ['Countdown Bowl', 'Confetti Bowl', 'Champagne Bowl', 'Resolution Bowl', 'Party Hat Bowl', 'Noisemaker Bowl', 'Black Tie Bowl', 'Sparkler Bowl', 'Toast Bowl', 'Encore Bowl', 'Glitter Bowl', 'Fresh Start Bowl'],
       finale: 'Midnight Finale', sitting: 'At the bar', sittingNote: 'Sitting out. Top up your glass.',
-      gift: 'Party foul', gifts: 'Body-bag gifts', gave: 'gave', giftHelp: 'Hit someone with the ball? Party foul: you give them one of your points.', footer: 'Should old opponents be forgot.',
+      footer: 'Should old opponents be forgot.',
     },
     neutral: {
       label: 'Neutral', title: 'Pickleball Tournament', kicker: 'Mix, match and play',
       band: [paddle, ball], colors: { a: '#f4f7fa', b: '#f4f7fa', c: '#c9d6e2', d: '#f4f7fa', e: '#d8f030', f: '#6f7f12', bg: '#1c5f8f', edge: '#f4f7fa' },
       rounds: [], finale: 'Final round', sitting: 'Sitting out', sittingNote: 'Back in soon.',
-      gift: 'Gift', gifts: 'Body-bag gifts', gave: 'gave', giftHelp: 'Hit someone with the ball? You give them one of your points.', footer: 'Good games, everyone.',
+      footer: 'Good games, everyone.',
     },
   };
 

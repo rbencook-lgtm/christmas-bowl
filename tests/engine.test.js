@@ -108,6 +108,25 @@ test('wins outrank points; points then differential break ties; full ties share 
   assert.match(E.explain(rows, rows[3]), /differential/);
 });
 
+test('gifts only count in the Christmas theme', () => {
+  const { s } = make(4, { courts: 1, games: 1 });
+  const g = s.games[0], from = g.teams[0][0], to = g.teams[1][0];
+  E.saveScore(s, g.id, 11, 5, [{ from, to }]);
+  const pts = (id) => E.standings(s).find((r) => r.id === id).points;
+  for (const theme of ['newyear', 'neutral']) { s.settings.theme = theme; assert.deepEqual([pts(from), pts(to)], [11, 5]); }
+  s.settings.theme = 'christmas';
+  assert.deepEqual([pts(from), pts(to)], [10, 6]);
+});
+
+test('several names at once: commas or lines, with duplicates and past players explained', () => {
+  const { s } = make(5, {}, 1, 300);
+  s.players[0].active = false;
+  const r = E.splitNames(s, ' Ann, bob\nCy ,, ANN, p2, P1');
+  assert.deepEqual(r.names, ['Ann', 'bob', 'Cy']);
+  assert.equal(r.errors.length, 3);
+  assert.match(r.errors[2], /Bring back/);
+});
+
 test('score checks', () => {
   assert.ok(E.checkScore(7, 7).error); assert.ok(E.checkScore(NaN, 7).error); assert.ok(E.checkScore(11, 10).warning);
   assert.deepEqual(E.checkScore(11, 9), {}); assert.deepEqual(E.checkScore(15, 13), {});
