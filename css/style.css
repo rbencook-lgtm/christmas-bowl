@@ -4,8 +4,8 @@
   --head: "Avenir Next Condensed", "Arial Narrow", sans-serif; --body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
 }
 [data-theme="newyear"] {
-  --bg: #11142e; --bg-ink: #fbf3dc; --bg-soft: #b4badf; --card: #fdf8ea; --card-2: #f3e8c8; --ink: #1a1d3a; --soft: #5c5f7c; --line: #e0d3ab;
-  --accent: #30377a; --accent-ink: #fff5d8; --win: #7a5a08; --focus: #e9bd57;
+  --bg: #fde4cf; --bg-ink: #33243f; --bg-soft: #74506a; --card: #fffaf3; --card-2: #fdf0df; --ink: #33243f; --soft: #6d5a72; --line: #f0d6ba;
+  --status: #bf4630; --accent: #bf4630; --accent-ink: #ffffff; --win: #1c6b4a; --focus: #1f7a8c;
 }
 [data-theme="neutral"] {
   --bg: #e6edf3; --bg-ink: #16293a; --bg-soft: #4c6377; --card: #ffffff; --card-2: #eef3f7; --ink: #16293a; --soft: #566a7c; --line: #cfdbe5;

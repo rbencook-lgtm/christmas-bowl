@@ -5,7 +5,8 @@
   const flake = ['......d......', '..d...d...d..', '...d.ddd.d...', '....d.d.d....', '.ddddd.ddddd.', '....d.d.d....', '...d.ddd.d...', '..d...d...d..', '......d......'];
   const ball = ['.............', '....eeeee....', '...eefefee...', '..eeeeeeeee..', '..efeefeefe..', '..eeeeeeeee..', '...eefefee...', '....eeeee....', '.............'];
   const burst = ['......a......', '..b...a...b..', '...b..a..b...', '....b...b....', '.aaa..d..aaa.', '....b...b....', '...b..a..b...', '..b...a...b..', '......a......'];
-  const glass = ['...ddddddd...', '...dbbbbbd...', '...dbbbbbd...', '....dbbbd....', '.....ddd.....', '......d......', '......d......', '......d......', '....ddddd....'];
+  const sunrise = ['......a......', '..a.......a..', '.....eee.....', '.a..eefee..a.', '...eeeeeee...', '...efeeefe...', 'ddddddddddddd', 'd.d.d.d.d.d.d', 'ddddddddddddd'];
+  const sprout = ['.............', '..cc.....cc..', '.cccc...cccc.', '..cccc.cccc..', '....ccccc....', '......c......', '......c......', '......c......', '....bbbbb....'];
   const paddle = ['.....aaa.....', '....aaaaa....', '...aaaaaaa...', '...aaaaaaa...', '...aaaaaaa...', '....aaaaa....', '.....aaa.....', '......c......', '......c......'];
 
   window.THEMES = {
@@ -17,11 +18,11 @@
       footer: 'Peace on earth. Mercy at the kitchen line.',
     },
     newyear: {
-      label: 'New Year’s', title: 'New Year’s Bowl', kicker: 'Drop shots before the ball drop',
-      band: [burst, ball, glass, ball], colors: { a: '#e9bd57', b: '#fff1c9', c: '#e9bd57', d: '#cfd6ff', e: '#d8f030', f: '#6f7f12', bg: '#252a5c', edge: '#e9bd57' },
-      rounds: ['Countdown Bowl', 'Confetti Bowl', 'Champagne Bowl', 'Resolution Bowl', 'Party Hat Bowl', 'Noisemaker Bowl', 'Black Tie Bowl', 'Sparkler Bowl', 'Toast Bowl', 'Encore Bowl', 'Glitter Bowl', 'Fresh Start Bowl'],
-      finale: 'Midnight Finale', sitting: 'At the bar', sittingNote: 'Sitting out. Top up your glass.',
-      footer: 'Should old opponents be forgot.',
+      label: 'New Year’s', title: 'New Year’s Bowl', kicker: 'New year. Clean slate. 0-0-2.',
+      band: [sunrise, sprout, burst], colors: { a: '#ffd166', b: '#fff3df', c: '#a8e6c3', d: '#fff3df', e: '#d8f030', f: '#6f7f12', bg: '#bf4630', edge: '#ffd166' },
+      rounds: ['Fresh Start Bowl', 'Clean Slate Bowl', 'New Leaf Bowl', 'Resolution Bowl', 'Bright Side Bowl', 'Big Dreams Bowl', 'Second Chance Bowl', 'Open Door Bowl', 'Blue Sky Bowl', 'Onward Bowl', 'Level Up Bowl', 'Best Year Yet Bowl'],
+      finale: 'New Horizons Finale', sitting: 'Recharging', sittingNote: 'Your next big opportunity is one game away.',
+      footer: 'New year, new you, same kitchen line.',
     },
     neutral: {
       label: 'Neutral', title: 'Pickleball Tournament', kicker: 'Mix, match and play',

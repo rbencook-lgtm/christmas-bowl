@@ -1,6 +1,6 @@
 /* Keeps a full copy of the app on the device so it opens without internet.
    VERSION must change whenever an app file changes. tests/offline.test.js checks it and prints the right value. */
-const VERSION = 'f9f899056f';
+const VERSION = '16d4d8b1c4';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/engine.js', 'js/themes.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-512.png'];
 const CACHE = 'pickle-bowl-' + VERSION;
 

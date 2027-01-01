@@ -74,7 +74,7 @@ Each explains what will change and offers **Go back** or **Proceed**. They cover
 - Resetting: **keep the players** or **erase everything**
 
 ## 8. Themes
-Themes change the colors, artwork, round names and wording. The only rule tied to a theme is body-bag gifts, which is Christmas only. They can be switched at any time. v1 has **Christmas**, **New Year's** and **Neutral**.
+Themes change the colors, artwork, round names and wording. The only rule tied to a theme is body-bag gifts, which is Christmas only. They can be switched at any time. v1 has **Christmas**, **New Year's** and **Neutral**. New Year's is a New Year's Day "fresh start" theme: sunrise, optimism and new opportunities. No theme refers to alcohol.
 
 ## Later
 - Turkey Bowl theme
